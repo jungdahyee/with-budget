@@ -419,5 +419,5 @@ async function boot(force=false){
   await flushDirty();booting=false;
 }
 
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=4.1.1',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 boot();
