@@ -284,10 +284,17 @@ function homeHTML(l){
   <div><div class="section-title">최근 내역</div><div class="card">${recent.length?recent.map(t=>txRow(l,t,true)).join(''):`<div class="empty">지출을 추가해보세요.</div>`}</div></div></div>`;
 }
 function txRow(l,t,editable=false){
-  const payer=participant(l,t.payerId)?.name||'-',author=participant(l,t.createdBy)?.name||'-';
+  const payer=participant(l,t.payerId)?.name||'-';
+  const burdenIds=t.burdenIds||[];
+  let burdenLabel='-';
+  if(burdenIds.length===l.participants.length&&l.participants.length>1) burdenLabel='전체 엔빵';
+  else if(burdenIds.length===1) burdenLabel=participant(l,burdenIds[0])?.name||'-';
+  else if(burdenIds.length>1) burdenLabel=burdenIds.map(id=>participant(l,id)?.name).filter(Boolean).join(', ');
   const exchange=t.category===EXCHANGE_CAT&&t.receivedAmount?`<div class="small" style="margin-top:4px">${money(t.amount,t.currency)} → <b>${money(t.receivedAmount,t.receivedCurrency)}</b></div>`:'';
-  return `<div class="tx" ${editable?`data-edit="${t.id}"`:''}><div class="row between"><div class="grow"><div class="tx-title">${esc(t.title||t.category)}</div>${exchange}<div class="meta"><span>${esc(t.category)}</span><span>· ${t.paymentMethod==='wallet'?'현금지갑':t.paymentMethod==='cash'?'개인현금':'카드·계좌'}</span><span>· ${esc(payer)}</span>${!t.settlementIncluded?'<span class="tag off">정산 제외</span>':''}${t.paymentMethod==='wallet'?'<span class="tag cash">현금</span>':''}</div><div class="tiny" style="margin-top:4px">${esc(author)}가 등록 · ${timeLabel(t.createdAt)}</div></div><div class="amount">${money(t.amount,t.currency)}</div></div></div>`;
+  const memo=t.memo?.trim()?`<div class="tx-memo">${esc(t.memo.trim())}</div>`:'';
+  return `<div class="tx" ${editable?`data-edit="${t.id}"`:''}><div class="row between"><div class="grow"><div class="tx-title">${esc(t.title||t.category)}</div>${exchange}<div class="meta"><span>${esc(t.category)}</span><span>· ${t.paymentMethod==='wallet'?'현금지갑':t.paymentMethod==='cash'?'개인현금':'카드·계좌'}</span>${!t.settlementIncluded?'<span class="tag off">정산 제외</span>':''}${t.paymentMethod==='wallet'?'<span class="tag cash">현금</span>':''}</div><div class="tx-detail"><span><b>결제</b> ${esc(payer)}</span><span><b>부담</b> ${esc(burdenLabel)}</span></div>${memo}</div><div class="amount">${money(t.amount,t.currency)}</div></div></div>`;
 }
+
 function historyHTML(l){
   return `<div><input id="histSearch" class="search" placeholder="검색: 오셔닉, 울월스, 피자…"/><div class="filters"><select class="filter-select" id="fCat"><option value="">카테고리 전체</option>${l.categories.map(c=>`<option>${esc(c)}</option>`).join('')}</select><select class="filter-select" id="fPayer"><option value="">결제자 전체</option>${l.participants.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><select class="filter-select" id="fMethod"><option value="">결제수단 전체</option><option value="card">카드·계좌</option><option value="cash">개인현금</option><option value="wallet">현금지갑</option></select><select class="filter-select" id="fSettle"><option value="">정산 전체</option><option value="on">정산 포함</option><option value="off">정산 제외</option></select></div><div id="historyList"></div></div>`;
 }
