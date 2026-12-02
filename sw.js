@@ -1,9 +1,9 @@
-const CACHE='shared-ledger-v4-1-1';
+const CACHE='shared-ledger-v4-2';
 const ASSETS=[
   './',
   './index.html',
-  './styles.css?v=4.1.1',
-  './app.js?v=4.1.1',
+  './styles.css?v=4.2',
+  './app.js?v=4.2',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'

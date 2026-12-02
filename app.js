@@ -296,12 +296,18 @@ function txRow(l,t,editable=false){
 }
 
 function historyHTML(l){
-  return `<div><input id="histSearch" class="search" placeholder="검색: 오셔닉, 울월스, 피자…"/><div class="filters"><select class="filter-select" id="fCat"><option value="">카테고리 전체</option>${l.categories.map(c=>`<option>${esc(c)}</option>`).join('')}</select><select class="filter-select" id="fPayer"><option value="">결제자 전체</option>${l.participants.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><select class="filter-select" id="fMethod"><option value="">결제수단 전체</option><option value="card">카드·계좌</option><option value="cash">개인현금</option><option value="wallet">현금지갑</option></select><select class="filter-select" id="fSettle"><option value="">정산 전체</option><option value="on">정산 포함</option><option value="off">정산 제외</option></select></div><div id="historyList"></div></div>`;
+  return `<div><input id="histSearch" class="search" placeholder="검색: 오셔닉, 울월스, 피자…"/><div class="filters"><select class="filter-select" id="fCat"><option value="">카테고리 전체</option>${l.categories.map(c=>`<option>${esc(c)}</option>`).join('')}</select><select class="filter-select" id="fPayer"><option value="">결제자 전체</option>${l.participants.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><select class="filter-select" id="fMethod"><option value="">결제수단 전체</option><option value="card">카드·계좌</option><option value="cash">개인현금</option><option value="wallet">현금지갑</option></select><select class="filter-select" id="fSettle"><option value="">정산 전체</option><option value="on">정산 포함</option><option value="off">정산 제외</option></select></div><div id="historyTotal"></div><div id="historyList"></div></div>`;
 }
 function bindHistory(l){['#histSearch','#fCat','#fPayer','#fMethod','#fSettle'].forEach(s=>$(s).addEventListener('input',()=>renderHistoryList(l)));renderHistoryList(l);}
 function renderHistoryList(l){
   const q=$('#histSearch').value.trim().toLowerCase(),cat=$('#fCat').value,payer=$('#fPayer').value,method=$('#fMethod').value,settle=$('#fSettle').value;
   let list=visibleTransactions(l).filter(t=>(!q||`${t.title} ${t.memo} ${t.category}`.toLowerCase().includes(q))&&(!cat||t.category===cat)&&(!payer||t.payerId===payer)&&(!method||t.paymentMethod===method)&&(!settle||(settle==='on'?t.settlementIncluded:!t.settlementIncluded)));
+
+  const totals={};
+  list.forEach(t=>{ totals[t.currency]=(totals[t.currency]||0)+num(t.amount); });
+  const totalEntries=Object.entries(totals);
+  $('#historyTotal').innerHTML=`<div class="history-total card"><div><div class="history-total-label">총 지출</div><div class="tiny">${list.length}건 · 현재 검색/필터 기준</div></div><div class="history-total-values">${totalEntries.length?totalEntries.map(([c,v])=>`<div>${money(v,c)}</div>`).join(''):`<div>${money(0,l.defaultCurrency)}</div>`}</div></div>`;
+
   list.sort((a,b)=>(b.date+b.createdAt).localeCompare(a.date+a.createdAt));const groups={};list.forEach(t=>(groups[t.date]??=[]).push(t));
   $('#historyList').innerHTML=Object.keys(groups).length?Object.entries(groups).map(([d,arr])=>`<div class="date-head">${dateLabel(d)}</div><div class="card">${arr.map(t=>txRow(l,t,true)).join('')}</div>`).join(''):`<div class="card empty">조건에 맞는 내역이 없어요.</div>`;
   $$('[data-edit]',$('#historyList')).forEach(x=>x.onclick=()=>openTxModal(l,x.dataset.edit));
@@ -419,5 +425,5 @@ async function boot(force=false){
   await flushDirty();booting=false;
 }
 
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=4.1.1',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=4.2',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 boot();

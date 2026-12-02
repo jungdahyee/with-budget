@@ -42,3 +42,8 @@ button,input,select,textarea{font:inherit;color:inherit} button{cursor:pointer}
 .tx-detail{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:12px;color:#4b5563}
 .tx-detail b{color:#111827;font-weight:800;margin-right:3px}
 .tx-memo{margin-top:7px;padding:7px 9px;border-radius:9px;background:#f8fafc;color:#475569;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+
+/* V4.2 history filtered total */
+.history-total{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px}
+.history-total-label{font-size:12px;font-weight:850;color:#555b64;margin-bottom:3px}
+.history-total-values{text-align:right;font-size:19px;font-weight:900;line-height:1.35;letter-spacing:-.3px}
